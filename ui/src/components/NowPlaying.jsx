@@ -14,20 +14,37 @@ import { art, fmtTime, metaLine } from '../lib/util.js';
 // while playing; the tonearm swings onto the record on play and lifts on pause.
 export default function NowPlaying() {
   useChannel();
-  const [closing, setClosing] = useState(false);
-  const [shown, setShown] = useState(S.npOpen);
-  useEffect(() => {
-    if (S.npOpen) { setShown(true); setClosing(false); }
-    else if (shown) { setClosing(true); const t = setTimeout(() => { setShown(false); setClosing(false); }, 240); return () => clearTimeout(t); }
-  }, [S.npOpen]);
+  useChannel('np');
+  const open = S.npOpen;
   const t = P.current;
-  useEffect(() => { if (S.npOpen && t && S.prefs.npLyrics) ensureLyrics(t); }, [S.npOpen, t?.id, S.prefs.npLyrics]);
-  if (!shown || !t) return null;
+  // Built once there is a track and kept mounted, so opening only runs a GPU transition (no mount, no
+  // layout of the whole screen). Once fully open, the page underneath is hidden so it isn't composited.
+  useEffect(() => {
+    if (!open) { document.body.classList.remove('np-full'); return; }
+    const id = setTimeout(() => document.body.classList.add('np-full'), 360);
+    return () => clearTimeout(id);
+  }, [open]);
+  useEffect(() => { if (open && t && S.prefs.npLyrics) ensureLyrics(t); }, [open, t?.id, S.prefs.npLyrics]);
+  // Draw it once, invisibly, while the app is idle, so the first open doesn't pay for building its layers.
+  const ref = useRef(null);
+  const warmed = useRef(false);
+  useEffect(() => {
+    if (!t || warmed.current || open) return;
+    const id = requestIdleCallback(() => {
+      const el = ref.current;
+      if (!el || S.npOpen) return;
+      warmed.current = true;
+      el.classList.add('warm');
+      setTimeout(() => el.classList.remove('warm'), 250);
+    }, { timeout: 3000 });
+    return () => cancelIdleCallback(id);
+  }, [t?.id]);
+  if (!t) return null;
   const playing = isPlaying();
   const lyricsOn = !!S.prefs.npLyrics;
   const liked = isLiked(t.id);
   return (
-    <section className={'np' + (closing ? ' closing' : '') + (playing ? ' is-playing' : '') + (lyricsOn ? ' lyrics-on' : '')} aria-label="Now playing">
+    <section ref={ref} className={'np' + (open ? ' open' : '') + (playing ? ' is-playing' : '') + (lyricsOn ? ' lyrics-on' : '')} aria-label="Now playing" aria-hidden={!open} inert={open ? undefined : ''}>
       <div className="np-bg"><Art src={t.cover} px={256} /></div>
       <header className="np-top" data-tauri-drag-region>
         <IconBtn icon="chevronDown" title="Close (Esc)" size={22} onClick={closeNP} />
@@ -44,7 +61,7 @@ export default function NowPlaying() {
         <div className="np-stage" onClick={(e) => { if (!lyricsOn && e.target.classList.contains('np-art')) setLyricsMode(true); }}>
           <Deck cover={t.cover} albumPath={t.albumPath} />
           <SleeveArt cover={t.cover} />
-          <div className="np-lyrics">{lyricsOn && <Lyrics t={t} />}</div>
+          <div className="np-lyrics">{open && lyricsOn && <Lyrics t={t} />}</div>
         </div>
         <div className="np-side">
           <div className="np-meta">
@@ -102,10 +119,12 @@ function SleeveArt({ cover }) {
     if (!cover) return;
     const full = art(cover, 1600);
     const img = new Image();
-    img.onload = () => setSrc(full);
+    let live = true;
     img.src = full;
+    img.decode().then(() => live && setSrc(full)).catch(() => {});
+    return () => { live = false; };
   }, [cover]);
-  return src ? <img className="np-art" src={src} alt="" draggable={false} /> : <div className="np-art art-empty"><Icon n="disc" size={48} /></div>;
+  return src ? <img className="np-art" src={src} alt="" draggable={false} decoding="async" /> : <div className="np-art art-empty"><Icon n="disc" size={48} /></div>;
 }
 
 // The whole queue in a short list: played tracks above, the current one at the top, upcoming below.

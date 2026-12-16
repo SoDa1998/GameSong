@@ -1,7 +1,7 @@
 {
   "name": "gamesong",
   "productName": "GameSong",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "A desktop player for the KHInsider video game soundtrack archive: stream, download, and play FLAC bit-perfect.",
   "license": "MIT",
@@ -13,7 +13,6 @@
     "app:debug": "bash build.sh debug"
   },
   "dependencies": {
-    "@fontsource/instrument-sans": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@tauri-apps/api": "^2.13.0",

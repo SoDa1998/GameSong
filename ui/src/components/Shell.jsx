@@ -265,6 +265,7 @@ export function Transport({ big = false }) {
 }
 export function PlayerBar() {
   useChannel();
+  useChannel('np');
   const t = P.current;
   const liked = t && isLiked(t.id);
   return (

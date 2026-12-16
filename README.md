@@ -131,7 +131,7 @@ The WASAPI device code is adapted from the SoDaPlayer project.
 - **React frontend** (`ui/src/`):
   - `lib/` holds the state, player, playback engine (`<audio>` or the exclusive player), downloads, lyrics and theming.
   - `views/` are the pages; `components/` the shell, player bar, Now Playing record player and shared pieces.
-- Type is **Instrument Sans** and **Instrument Serif** with **JetBrains Mono** for figures, all bundled; icons are **Lucide**.
+- Type is **Instrument Serif** throughout, with **JetBrains Mono** for figures, both bundled; icons are **Lucide**.
 
 ## Disclaimer
 
@@ -139,4 +139,4 @@ GameSong is an unofficial, fan-made client. It isn't affiliated with or endorsed
 
 ## License
 
-The code is released under the [MIT License](LICENSE). Bundled third-party assets keep their own licenses: [Instrument Sans, Instrument Serif](https://github.com/Instrument/instrument-sans) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL Open Font License 1.1), and [Lucide](https://lucide.dev) icons (ISC).
+The code is released under the [MIT License](LICENSE). Bundled third-party assets keep their own licenses: [Instrument Serif](https://github.com/Instrument/instrument-serif) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL Open Font License 1.1), and [Lucide](https://lucide.dev) icons (ISC).

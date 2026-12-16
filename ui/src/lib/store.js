@@ -6,8 +6,8 @@ import { useSyncExternalStore } from 'react';
 import { api } from './api.js';
 import { slimAlbum, slimTrack, isHex, uid } from './util.js';
 
-const subs = { app: new Set(), time: new Set() };
-const ver = { app: 0, time: 0 };
+const subs = { app: new Set(), time: new Set(), np: new Set() };
+const ver = { app: 0, time: 0, np: 0 };
 const queued = new Set();
 export function emit(ch = 'app') {
   if (queued.has(ch)) return;
@@ -71,7 +71,7 @@ export const setScrollEl = (el) => { scrollEl = el; };
 const saveScroll = () => { const r = S.nav.stack[S.nav.idx]; if (r && scrollEl) r.scroll = scrollEl.scrollTop; };
 export function go(r, { replace = false } = {}) {
   S.menu = null;
-  if (S.npOpen) S.npOpen = false;
+  if (S.npOpen) { S.npOpen = false; emit('np'); }
   const prev = route();
   if (prev.name === 'settings' && r.name !== 'settings' && !autosaveOn() && settingsDirty()) {
     toast('Your settings changes aren’t saved yet. Open Settings to save or discard them');
@@ -82,8 +82,8 @@ export function go(r, { replace = false } = {}) {
   S.nav.restore = false;
   emit();
 }
-export function back() { if (S.nav.idx > 0) { saveScroll(); S.nav.idx--; S.nav.restore = true; S.npOpen = false; emit(); } }
-export function forward() { if (S.nav.idx < S.nav.stack.length - 1) { saveScroll(); S.nav.idx++; S.nav.restore = true; S.npOpen = false; emit(); } }
+export function back() { if (S.nav.idx > 0) { saveScroll(); S.nav.idx--; S.nav.restore = true; if (S.npOpen) { S.npOpen = false; emit('np'); } emit(); } }
+export function forward() { if (S.nav.idx < S.nav.stack.length - 1) { saveScroll(); S.nav.idx++; S.nav.restore = true; if (S.npOpen) { S.npOpen = false; emit('np'); } emit(); } }
 export const refresh = () => { S.nav.stack[S.nav.idx] = { ...route(), nonce: uid() }; emit(); };
 
 // ------------------------------------------------------------------ settings (autosave or Save / Discard)

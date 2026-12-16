@@ -94,7 +94,7 @@ export function applyTheme() {
   root.classList.toggle('glass', glass);
   // Tell the window: backdrop material, background colour, and title-bar button colour (Now Playing
   // is always dark).
-  const a = { glass, dark: pal.dark || S.npOpen, themeDark: pal.dark, followSystem: (p.theme || 'dark') === 'system', bg: pal.bg };
+  const a = { glass, dark: pal.dark, themeDark: pal.dark, followSystem: (p.theme || 'dark') === 'system', bg: pal.bg };
   const key = JSON.stringify(a);
   if (ready && key !== lastAppearance) { lastAppearance = key; api.setAppearance(a).catch(() => {}); }
 }

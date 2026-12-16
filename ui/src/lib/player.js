@@ -3,7 +3,6 @@ import { api } from './api.js';
 import { PlaybackEngine } from './engine.js';
 import { S, emit, store, savePrefs, toast, pushHistory, pushRecent, cachedAlbum, getAlbum } from './store.js';
 import { slimTrack, shuffleArr, fullCover, art } from './util.js';
-import { applyTheme } from './theme.js';
 
 export const audio = new PlaybackEngine();
 export const P = { queue: [], idx: -1, unshuffled: null, context: null, current: null, format: '', tok: 0, loading: false, resumeAt: 0 };
@@ -289,15 +288,13 @@ export const playbackDuration = () => (audio.src && isFinite(audio.duration) && 
 export function openNP({ lyrics } = {}) {
   if (!P.current) { toast('Play something first'); return; }
   if (typeof lyrics === 'boolean') { S.prefs.npLyrics = lyrics; savePrefs(); }
-  S.menu = null;
+  if (S.menu) { S.menu = null; emit(); }
   S.npOpen = true;
-  applyTheme();
-  emit();
+  emit('np');
 }
 export function closeNP() {
   if (!S.npOpen) return;
   S.npOpen = false;
-  applyTheme();
-  emit();
+  emit('np');
 }
 export function setLyricsMode(on) { S.prefs.npLyrics = on; savePrefs(); }
