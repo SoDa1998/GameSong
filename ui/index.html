@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GameSong</title>
+    <script>
+      // First paint in the saved theme colour (set by the app before the page loads), so there's no flash.
+      (function () { var b = window.__GS_BG; if (b) document.documentElement.style.background = b; })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

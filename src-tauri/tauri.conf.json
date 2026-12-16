@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "GameSong",
+  "version": "2.0.0",
+  "identifier": "com.gamesong.app",
+  "build": {
+    "frontendDist": "../dist-ui",
+    "devUrl": "http://localhost:1431"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.ico"]
+  }
+}

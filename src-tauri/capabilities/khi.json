@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "khi-fetcher",
+  "description": "Hidden KHInsider page loader: it may only hand loaded pages back to the app",
+  "windows": ["khi"],
+  "remote": { "urls": ["https://downloads.khinsider.com/*"] },
+  "permissions": ["allow-khi-result", "allow-khi-state"]
+}

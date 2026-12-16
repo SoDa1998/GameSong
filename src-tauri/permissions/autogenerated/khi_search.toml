@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-khi-search"
+description = "Enables the khi_search command without any pre-configured scope."
+commands.allow = ["khi_search"]
+
+[[permission]]
+identifier = "deny-khi-search"
+description = "Denies the khi_search command without any pre-configured scope."
+commands.deny = ["khi_search"]

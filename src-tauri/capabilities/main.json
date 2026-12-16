@@ -1,0 +1,23 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "The GameSong window",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-is-maximized",
+    "core:window:allow-set-fullscreen",
+    "core:window:allow-is-fullscreen",
+    "allow-app-ready", "allow-app-info", "allow-legacy-storage",
+    "allow-khi-home", "allow-khi-list", "allow-khi-search", "allow-khi-album", "allow-khi-random", "allow-song-links",
+    "allow-dl-enqueue", "allow-dl-cancel", "allow-reveal",
+    "allow-settings-get", "allow-settings-set", "allow-choose-dir", "allow-open-external",
+    "allow-lyrics-search", "allow-appearance-set",
+    "allow-excl-cmd"
+  ]
+}

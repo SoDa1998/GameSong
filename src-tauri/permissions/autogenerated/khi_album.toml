@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-khi-album"
+description = "Enables the khi_album command without any pre-configured scope."
+commands.allow = ["khi_album"]
+
+[[permission]]
+identifier = "deny-khi-album"
+description = "Denies the khi_album command without any pre-configured scope."
+commands.deny = ["khi_album"]

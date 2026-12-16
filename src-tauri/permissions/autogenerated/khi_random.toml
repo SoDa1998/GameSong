@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-khi-random"
+description = "Enables the khi_random command without any pre-configured scope."
+commands.allow = ["khi_random"]
+
+[[permission]]
+identifier = "deny-khi-random"
+description = "Denies the khi_random command without any pre-configured scope."
+commands.deny = ["khi_random"]

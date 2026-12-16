@@ -1,28 +1,34 @@
 # GameSong
 
-GameSong is a desktop player for the [KHInsider](https://downloads.khinsider.com/) video game music archive. It has a simple, modern, lightweight design. You can stream any album, and download songs or whole albums in every format the site offers (MP3, FLAC, OGG, M4A…).
+GameSong is a desktop player for the [KHInsider](https://downloads.khinsider.com/) video game music archive, designed like a small listening room: albums are record sleeves, the playing record peeks out of its sleeve, and an amber lamp marks what's playing, lossless or bit-perfect. You can stream any album, and download songs or whole albums in every format the site offers (MP3, FLAC, OGG, M4A…).
+
+Version 2 is built with [Tauri 2](https://tauri.app): a Rust backend and a React frontend, running in Windows' built-in WebView2. It's a few MB instead of Electron's ~100, and starts faster.
 
 ## Get started
 
-You need [Node.js](https://nodejs.org/) 20 or newer.
+You need [Node.js](https://nodejs.org/) 20 or newer, [Rust](https://rustup.rs) (stable), and Git Bash.
 
 ```bash
 git clone <this repo's URL>
 cd <repo folder>
 npm install
-npm start
+./build.sh debug        # builds the app into dist/unpacked/GameSong.exe
 ```
 
-To try changes without touching the data of an installed GameSong (both use `%APPDATA%\GameSong`), point dev runs at a throwaway profile:
+`npm run dev` serves just the UI with hot reload on port 1431 (it needs the app around it for data).
+
+To try changes without touching the data of an installed GameSong (both use `%APPDATA%\GameSong`), point test runs at a throwaway profile:
 
 ```powershell
-$env:GAMESONG_USER_DATA = "$env:TEMP\gamesong-dev"; npm start
+$env:GAMESONG_USER_DATA = "$env:TEMP\gamesong-dev"; .\dist\unpacked\GameSong.exe
 ```
+
+`build.sh` is set up for the GNU Rust toolchain on Windows (it uses WinLibs for `dlltool` and `as`).
 
 ## Build for Windows
 
 ```bash
-npm run dist
+./build.sh
 ```
 
 This builds two files in `dist/`:
@@ -34,11 +40,10 @@ This builds two files in `dist/`:
 - Adds an uninstaller to Windows **Settings → Apps**. Uninstalling keeps your likes and settings.
 - Stores your data in `%APPDATA%\GameSong`, and downloads to `Music\GameSong` by default.
 
-**`GameSong-<version>-Portable.rar`: no install**
-- A single RAR file you can put in any folder, such as on a USB drive.
-- Keeps everything next to itself:
-  - `GameSong Downloads/` is the default download folder.
-- Just extract the archive and open **"GameSong.exe"**.
+**`GameSong-Portable-<version>.exe`: no install**
+- A single exe you can put in any folder, such as on a USB drive.
+- Keeps everything next to itself: `GameSong Data/` (settings, cover cache) and `GameSong Downloads/` (the default download folder).
+- On first run it unpacks the app to `%LOCALAPPDATA%\GameSong\bin`, then starts instantly after that.
 
 Neither file is code-signed, so Windows SmartScreen may warn you the first time. Choose **More info → Run anyway**.
 
@@ -50,8 +55,8 @@ Neither file is code-signed, so Windows SmartScreen may warn you the first time.
   - Before you type, it's also where you browse: by album type, by platform, A–Z, or the charts.
   - **Recent searches** appear on the Search page before you type. They include the albums you opened or played from results (with their covers) and the terms you searched. Click one to open it again, × to remove it, or **Clear recent searches**. Searches made while typing are saved once, as the finished query.
 - **Charts**: the site's chart pages, such as the Top 40, Most favorited and the all-time Top 1000.
-- **Your Library**: Liked Songs, saved albums, recently played albums and downloads.
-- **Sidebar**: collapses to an icon-only rail with the button next to the logo or `Ctrl + B`.
+- **Library**: Liked songs, saved albums, recently played albums and downloads.
+- **Sidebar**: collapses to an icon-only rail with the button next to Options or `Ctrl + B`.
 - **Options menu** (bottom-left of the sidebar): quick toggles for Exclusive mode and streaming quality, plus Downloads, the download folder, a random album, collapsing the sidebar, Settings and the KHInsider site.
 - **Support KHInsider** (above Options): opens KHInsider's donation page in your browser. The site runs on donations, and every song in GameSong comes from it.
 - **Now Playing screen**: opens from the player bar's expand button, the cover art, or the `N` key.
@@ -63,11 +68,12 @@ Neither file is code-signed, so Windows SmartScreen may warn you the first time.
 - **Settings autosave**: on by default, so every change is saved as you make it and a "Saved" note confirms it. Turn **Autosave** off to try changes first. They apply right away, and a bar lets you **Save changes** or **Discard** them. Unsaved changes are dropped when you quit.
 - **Appearance** (Settings → Appearance, or the Options menu):
   - **Display mode**: Dark, Light, System (follows Windows' light or dark mode, live), or Custom, which builds the whole theme from one colour you pick. Dark colours give a dark theme, light colours a light one.
-  - **Accent colour**: preset swatches or any colour, used for play buttons, progress bars, selected chips and liked songs. Default keeps the app black and white.
+  - **Accent colour**: preset swatches or any colour, used for the indicator lamp, progress bars, liked songs and the playing track. Default is amber.
   - **Frosted glass** (Windows 11 22H2 or newer): the window turns translucent and blurs the desktop behind it, with a **Transparency** slider from 0 to 90%. It works with every display mode.
   - Now Playing and the Home carousel stay dark in every theme, because they sit on top of album art.
 - **Volume** (Windows): the slider *is* the system volume of your default playback device. It matches Windows at startup, follows changes made in Windows (volume flyout, keyboard keys), and never changes when songs change. Mute is the system mute. GameSong's own player always runs at 100%.
 - **Exclusive mode** (Windows, bit-perfect FLAC): see below.
+- **Coming from 1.x**: on first start, 2.0 copies your likes, saved albums, history, recent searches and preferences from the Electron version. Settings and the cover cache were already in `%APPDATA%\GameSong`.
 - **Lyrics** (from [LRCLIB](https://lrclib.net), a free, open lyrics database):
   - The album art fades out and the lyrics fade in.
   - Synced lyrics highlight the current line and scroll with the song. Click a line to jump to that point.
@@ -84,7 +90,7 @@ Neither file is code-signed, so Windows SmartScreen may warn you the first time.
 Turn it on with the headphones button in the player bar or in **Settings**. While it's on, albums that have FLAC stream the FLAC straight to your audio device in **WASAPI exclusive mode**:
 
 - **Bit-perfect:** the Windows mixer is skipped, so nothing is resampled, mixed or volume-scaled. The device runs at the file's own format (for example 24-bit / 44.1 kHz). 16-bit audio is only zero-padded if the device wants a bigger container, which is lossless.
-- **The gold `EXCLUSIVE` badge** shows it's active. Hover it to see the exact source format, output format and device.
+- **The lit `Exclusive` lamp** in the player bar shows it's active. Hover it to see the exact source format, output format and device.
 - **The volume slider** is still the system volume. On a DAC with hardware volume it changes the DAC itself, so playback stays bit-perfect. If the device has no hardware volume, Windows can't change an exclusive stream's level, so use the device's own volume control.
 - **Other apps can't play sound** on that device while GameSong holds it. Turning Exclusive mode off, or quitting, releases it.
 
@@ -94,10 +100,10 @@ GameSong plays normally instead, and says why, when:
 - another app is using the device exclusively;
 - the device can't play the file's sample rate.
 
-Exclusive playback uses a small native player, `gs-exclusive.exe` (`native/exclusive`). It's C# built with the compiler that ships with Windows (`npm run native`; `npm run dist` runs it), so there's no SDK or extra download. It:
-- streams the FLAC over HTTP;
-- decodes it with its own FLAC decoder, verified bit-identical to ffmpeg, including after seeking;
-- feeds the device from a real-time audio thread.
+Exclusive playback is built into the Rust backend (`src-tauri/src/audio/`). It:
+- streams the FLAC over HTTP, playing while it downloads;
+- decodes it with [claxon](https://github.com/ruuda/claxon), verified bit-identical to the 1.x player, including after seeking (`GameSong.exe --decode <url> <out.raw> [start-sample]` dumps the PCM for checks);
+- feeds the device from a real-time audio thread through WASAPI.
 
 The WASAPI device code is adapted from the SoDaPlayer project.
 
@@ -118,12 +124,14 @@ The WASAPI device code is adapted from the SoDaPlayer project.
 
 ## How it works
 
-- `main.js` (the Electron main process) fetches khinsider pages through Chromium's network stack (`net.fetch`), which Cloudflare accepts. If a page still comes back as a challenge, it loads that page in a hidden browser window instead. This process also finds each song's download links for every format, runs the download queue, and sends lyrics searches to LRCLIB.
-- `renderer/scraper.js` turns the site's HTML into data.
-- `renderer/app.js` contains the UI: router, views, player, Now Playing, lyrics and downloads.
-- `renderer/engine.js` is the playback engine: the browser's `<audio>` normally, or the native exclusive-mode player.
-- `native/exclusive/` is the WASAPI exclusive-mode FLAC player (`gs-exclusive.exe`), started by `main.js` on demand.
-- `tools/build-assets.mjs` (`npm run assets`) copies the bundled **Inter** font and builds `renderer/icons.js` from **Lucide** icons (ISC license). `npm run dist` runs it automatically.
+- **Rust backend** (`src-tauri/src/`):
+  - `khi.rs` fetches and parses KHInsider pages. The site sits behind Cloudflare, which turns away plain HTTP clients, so pages are fetched from inside a hidden WebView window on the site itself and handed back to Rust. Files and covers come from the CDN, which allows direct downloads.
+  - `downloads.rs` runs the download queue; `covers.rs` serves cached, resized album art at `gscover.localhost`; `lyrics.rs` searches LRCLIB; `settings.rs` keeps settings and the window's appearance (acrylic frosted glass).
+  - `audio/` is the exclusive-mode FLAC player.
+- **React frontend** (`ui/src/`):
+  - `lib/` holds the state, player, playback engine (`<audio>` or the exclusive player), downloads, lyrics and theming.
+  - `views/` are the pages; `components/` the shell, player bar, Now Playing record player and shared pieces.
+- Type is **Instrument Sans** and **Instrument Serif** with **JetBrains Mono** for figures, all bundled; icons are **Lucide**.
 
 ## Disclaimer
 
@@ -131,4 +139,4 @@ GameSong is an unofficial, fan-made client. It isn't affiliated with or endorsed
 
 ## License
 
-The code is released under the [MIT License](LICENSE). Bundled third-party assets keep their own licenses: [Inter](https://github.com/rsms/inter) (SIL Open Font License 1.1) and [Lucide](https://lucide.dev) icons (ISC).
+The code is released under the [MIT License](LICENSE). Bundled third-party assets keep their own licenses: [Instrument Sans, Instrument Serif](https://github.com/Instrument/instrument-sans) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL Open Font License 1.1), and [Lucide](https://lucide.dev) icons (ISC).
