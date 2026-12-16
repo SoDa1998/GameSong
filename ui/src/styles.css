@@ -123,6 +123,9 @@ html.glass .main { background: rgba(var(--bg-rgb), .35); }
 .page-title { font-size: 44px; line-height: 1.08; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
 .page-title .ico { color: var(--muted); }
 .section { margin-top: 40px; }
+/* The first block of a page starts at the top; a page title that follows a section gets the section gap. */
+.page > .section:first-child { margin-top: 0; }
+.page > .section + .page-title { margin-top: 48px; }
 .section-tight { margin-bottom: 24px; }
 .section-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
 .section-head h2 { font-size: 24px; font-weight: 500; }
