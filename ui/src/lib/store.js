@@ -25,7 +25,7 @@ export const store = {
 
 export const PREF_DEFAULTS = {
   stream: 'MP3', volume: 0.8, muted: false, shuffle: false, repeat: 'off', queueOpen: false, npLyrics: false,
-  autosave: true, sidebarCollapsed: false, theme: 'dark', themeColor: '', accent: '', glass: false, glassTransparency: 40, exclusive: false,
+  autosave: true, sidebarCollapsed: false, theme: 'dark', themeColor: '', accent: '', glass: false, glassTransparency: 40, liquid: false, exclusive: false,
 };
 
 export const S = {

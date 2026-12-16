@@ -70,7 +70,8 @@ Neither file is code-signed, so Windows SmartScreen may warn you the first time.
   - **Display mode**: Dark, Light, System (follows Windows' light or dark mode, live), or Custom, which builds the whole theme from one colour you pick. Dark colours give a dark theme, light colours a light one.
   - **Accent colour**: preset swatches or any colour, used for the indicator lamp, progress bars, liked songs and the playing track. Default is amber.
   - **Frosted glass** (Windows 11 22H2 or newer): the window turns translucent and blurs the desktop behind it, with a **Transparency** slider from 0 to 90%. It works with every display mode.
-  - Now Playing and the Home carousel stay dark in every theme, because they sit on top of album art.
+  - **Liquid glass**: the sidebar, player, queue, menus, search and controls become floating glass, tinted and blurred, over a soft wash of the album you're playing. The player floats over the page, and content scrolling under it is bent at its edges like light through a glass slab (an SVG lens inside `backdrop-filter`). Works with every display mode and with frosted glass; turn it on in Settings → Appearance or the Options menu.
+  - Now Playing stays dark in every theme, because it sits on top of album art.
 - **Volume** (Windows): the slider *is* the system volume of your default playback device. It matches Windows at startup, follows changes made in Windows (volume flyout, keyboard keys), and never changes when songs change. Mute is the system mute. GameSong's own player always runs at 100%.
 - **Exclusive mode** (Windows, bit-perfect FLAC): see below.
 - **Coming from 1.x**: on first start, 2.0 copies your likes, saved albums, history, recent searches and preferences from the Electron version. Settings and the cover cache were already in `%APPDATA%\GameSong`.

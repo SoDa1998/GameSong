@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TitleBar, Sidebar, PlayerBar, QueuePanel, MenuLayer, Toasts, Lightbox, toggleSidebar, searchInputRef } from './components/Shell.jsx';
 import NowPlaying from './components/NowPlaying.jsx';
+import LiquidDefs from './components/LiquidDefs.jsx';
 import Home from './views/Home.jsx';
 import Search from './views/Search.jsx';
 import Album from './views/Album.jsx';
@@ -9,7 +10,8 @@ import { Liked, History, Downloads } from './views/Songs.jsx';
 import Settings from './views/Settings.jsx';
 import { api, appWindow } from './lib/api.js';
 import { S, route, go, back, forward, useChannel, closeMenu, closeLightbox, setScrollEl, toast, rememberAlbum, emit } from './lib/store.js';
-import { togglePlay, next, prev, setVolume, currentVolume, openNP, closeNP, setLyricsMode } from './lib/player.js';
+import { P, togglePlay, next, prev, setVolume, currentVolume, openNP, closeNP, setLyricsMode } from './lib/player.js';
+import { art } from './lib/util.js';
 import { applyTheme } from './lib/theme.js';
 
 const VIEWS = { home: Home, search: Search, album: Album, list: List, charts: Charts, collection: Collection, library: Library, liked: Liked, history: History, downloads: Downloads, settings: Settings };
@@ -56,6 +58,7 @@ export default function App() {
 
   return (
     <div className={'app' + (S.prefs.sidebarCollapsed ? ' side-collapsed' : '') + (S.prefs.queueOpen ? ' queue-open' : '')}>
+      {S.prefs.liquid && <><LiquidDefs /><Ambient /></>}
       <TitleBar />
       <Sidebar onRandom={randomAlbum} />
       <main className="main" ref={scroller} onScroll={closeMenuOnScroll}>
@@ -69,6 +72,13 @@ export default function App() {
       <Toasts />
     </div>
   );
+}
+// Liquid glass backdrop: the playing (or last played) album's cover, washed out behind everything.
+function Ambient() {
+  const cover = P.current?.cover || S.history[0]?.cover || S.recent[0]?.thumb || '';
+  const url = cover ? art(cover, 256) : '';
+  const [loaded, setLoaded] = useState('');
+  return <div className="ambient" aria-hidden="true">{url && <img key={url} src={url} alt="" className={loaded === url ? 'is-loaded' : ''} onLoad={() => setLoaded(url)} />}</div>;
 }
 const closeMenuOnScroll = () => { if (S.menu) closeMenu(); };
 

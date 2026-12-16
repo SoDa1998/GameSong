@@ -155,6 +155,7 @@ function OptionsButton({ collapsed, onRandom }) {
         setAppearance({ theme: order[(order.indexOf(S.prefs.theme || 'dark') + 1) % order.length] });
       } },
       ...(S.info.glassSupported ? [{ label: 'Frosted glass', icon: 'glass', right: onOff(S.prefs.glass), onClick: () => setAppearance({ glass: !S.prefs.glass }) }] : []),
+      { label: 'Liquid glass', icon: 'droplet', right: onOff(S.prefs.liquid), onClick: () => setAppearance({ liquid: !S.prefs.liquid }) },
       { label: 'Customize appearance', icon: 'palette', onClick: () => go({ name: 'settings' }) },
       'hr',
       { label: 'Downloads', icon: 'download', onClick: () => go({ name: 'downloads' }) },

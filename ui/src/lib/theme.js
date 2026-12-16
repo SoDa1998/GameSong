@@ -92,6 +92,7 @@ export function applyTheme() {
   root.style.background = glass ? 'transparent' : pal.bg;
   root.dataset.theme = pal.dark ? 'dark' : 'light';
   root.classList.toggle('glass', glass);
+  root.classList.toggle('liquid', !!p.liquid);
   // Tell the window: backdrop material, background colour, and title-bar button colour (Now Playing
   // is always dark).
   const a = { glass, dark: pal.dark, themeDark: pal.dark, followSystem: (p.theme || 'dark') === 'system', bg: pal.bg };

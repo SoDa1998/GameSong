@@ -77,6 +77,10 @@ export default function Settings() {
         </Row>
       )}
 
+      <Row title="Liquid glass" desc="Turns the sidebar, player, menus and controls into floating glass that bends and tints what scrolls behind it, over a soft wash of the album you're playing. Works with every display mode.">
+        <Seg value={p.liquid ? '1' : '0'} options={[['0', 'Off'], ['1', 'On']]} onChange={(v) => setAppearance({ liquid: v === '1' })} />
+      </Row>
+
       <h2 className="settings-group">Playback and downloads</h2>
       <Row title="Streaming quality" desc="Lossless uses FLAC when an album offers it, and falls back to MP3.">
         <Seg value={p.stream} options={[['MP3', 'MP3'], ['FLAC', 'Lossless FLAC']]} onChange={(v) => { S.prefs.stream = v; savePrefs(); toast(v === 'FLAC' ? 'Lossless streaming on: applies from the next song' : 'Streaming MP3'); }} />

@@ -655,3 +655,97 @@ body.fs .np-top-right { padding-right: 20px; }
   .np-side { width: min(560px, 100%); }
   .np-queue-wrap { display: none; }
 }
+
+/* ------------------------------------------------------------------ liquid glass theme
+   Navigation and controls become floating glass: tinted, blurred, saturated, and bent at the edges by
+   an SVG lens (LiquidDefs.jsx) inside backdrop-filter. Content stays calm on a translucent panel. Behind
+   everything is a soft wash of the current album's cover, so the glass always has colour to carry. */
+html.liquid {
+  --lg-fill: rgba(var(--bg-rgb), .46);
+  --lg-bright: .88;
+  --lg-hi: rgba(255, 255, 255, .16);
+  --lg-edge: inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 -1px 0 rgba(255, 255, 255, .05), 0 12px 40px rgba(0, 0, 0, .3);
+  --lg-edge-soft: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 1px rgba(255, 255, 255, .07);
+  --lg-panel: rgba(var(--bg-rgb), .64);
+}
+html.liquid[data-theme="light"] {
+  --lg-fill: rgba(var(--bg-rgb), .52);
+  --lg-bright: 1.06;
+  --lg-hi: rgba(255, 255, 255, .6);
+  --lg-edge: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 -1px 0 rgba(0, 0, 0, .04), 0 12px 36px rgba(40, 30, 10, .14);
+  --lg-edge-soft: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 0 0 1px rgba(var(--fg-rgb), .06);
+  --lg-panel: rgba(var(--bg-rgb), .62);
+}
+
+/* the wash behind everything: a quarter-size copy of the cover, blurred and scaled up (cheap, drawn once) */
+.ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--bg); }
+.ambient img { position: absolute; left: -10%; top: -10%; width: 30%; height: 30%; object-fit: cover; transform: scale(4); transform-origin: 0 0; filter: blur(18px) saturate(1.5) brightness(.55); will-change: transform; opacity: 0; transition: opacity .8s var(--ease); }
+.ambient img.is-loaded { opacity: 1; }
+html[data-theme="light"] .ambient img { filter: blur(18px) saturate(1.4) brightness(1.15); }
+html[data-theme="light"] .ambient::after { content: ''; position: absolute; inset: 0; background: rgba(var(--bg-rgb), .45); }
+html.glass .ambient { opacity: var(--glass-a); background: transparent; }
+
+/* layout: the player floats at the bottom, the content scrolls underneath it */
+html.liquid .app { background: transparent; position: relative; isolation: isolate; grid-template-rows: var(--top-h) minmax(0, 1fr); grid-template-areas: "top top top" "side main queue"; }
+html.liquid .app.side-collapsed { --side-w: 84px; }
+.app > .ambient { z-index: -1; }
+html.liquid .sidebar { margin: 0 0 calc(var(--player-h) + 24px) 12px; border-radius: 24px; padding: 12px; }
+html.liquid .main { margin: 0 12px; border-radius: 24px 24px 0 0; background: var(--lg-panel); box-shadow: var(--lg-edge-soft); padding-bottom: calc(var(--player-h) + 16px); }
+html.liquid .queue.open { margin: 0 12px calc(var(--player-h) + 24px) 0; border-radius: 24px; }
+html.liquid .player { position: absolute; left: 12px; right: 12px; bottom: 12px; height: var(--player-h); border-radius: 26px; z-index: 6; }
+
+/* the glass itself */
+html.liquid :is(.sidebar, .player, .queue.open, .menu, .search-box, .save-bar, .toast:not(.err)) {
+  background: linear-gradient(180deg, var(--lg-hi), transparent 46%), var(--lg-fill);
+  backdrop-filter: blur(16px) saturate(1.8) brightness(var(--lg-bright));
+  box-shadow: var(--lg-edge);
+  color: var(--text);
+}
+/* The lens is drawn on the CPU, so it is kept to the one panel content scrolls under. */
+html.liquid .player { backdrop-filter: url(#lg-lens) blur(16px) saturate(1.8) brightness(var(--lg-bright)); }
+/* menus and toasts hold text you read at a glance: much less see-through than the panels */
+html.liquid :is(.menu, .toast:not(.err)) { background: linear-gradient(180deg, var(--lg-hi), transparent 46%), rgba(var(--bg-rgb), .8); }
+html.liquid .menu { border-radius: 18px; }
+html.liquid .search-box { border-radius: 18px; }
+html.liquid .search-box:focus-within { box-shadow: var(--lg-edge), 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+html.liquid .toast { border-radius: 16px; }
+html.liquid .save-bar { border-radius: 20px; }
+
+/* controls on the glass: clear pills with a lit rim; the active item is a brighter drop of glass */
+html.liquid :is(.nav-item.active, .side-row.active) { background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03)); box-shadow: var(--lg-edge-soft); }
+html.liquid[data-theme="light"] :is(.nav-item.active, .side-row.active) { background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .45)); }
+html.liquid :is(.nav-item, .side-row, .icon-btn, .btn, .chip, .seg, .seg button, .menu button) { border-radius: 999px; }
+html.liquid .side-row { border-radius: 16px; }
+html.liquid :is(.btn:not(.primary):not(.quiet), .chip:not(.on), .seg, .keycap) { background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02)), rgba(var(--fg-rgb), .04); box-shadow: var(--lg-edge-soft); }
+html.liquid[data-theme="light"] :is(.btn:not(.primary):not(.quiet), .chip:not(.on), .seg, .keycap) { background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .5)); }
+html.liquid .seg button.on { background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .06)); box-shadow: var(--lg-edge-soft); }
+html.liquid[data-theme="light"] .seg button.on { background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .1); }
+html.liquid :is(.play-btn, .btn.primary, .card-play, .row-play, .hist-play) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 6px 18px rgba(0, 0, 0, .25); }
+
+/* content surfaces: no blur (the panel is already calm), just a clear tile with a lit rim */
+html.liquid :is(.spotlight, .top-card, .hist-item, .rs-item, .type-tile, .dl-path) { background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .015)), rgba(var(--fg-rgb), .025); box-shadow: var(--lg-edge-soft); }
+html.liquid[data-theme="light"] :is(.spotlight, .top-card, .hist-item, .rs-item, .type-tile, .dl-path) { background: linear-gradient(180deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .4)); }
+html.liquid :is(.hist-item, .rs-item, .type-tile, .top-card):hover { background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)), rgba(var(--fg-rgb), .04); }
+html.liquid .spotlight { border-radius: 28px; }
+html.liquid :is(.hist-item, .rs-item, .type-tile, .top-card) { border-radius: 18px; }
+html.liquid .track-head { background: transparent; backdrop-filter: blur(20px); }
+html.liquid .track:hover { background: rgba(var(--fg-rgb), .06); }
+
+/* Now Playing: the controls sit on a slab of glass over the blurred cover */
+html.liquid .np-side {
+  padding: clamp(20px, 2.4vw, 32px); border-radius: 32px;
+  /* no backdrop filter: what's behind is already the blurred cover, so a tint and lit rim read the same
+     and keep the open/close transition at full frame rate */
+  background: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03) 46%), rgba(20, 20, 19, .3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 20px 60px rgba(0, 0, 0, .35);
+}
+html.liquid .np-top .icon-btn, html.liquid .np-top-right > .icon-btn { border-radius: 999px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+@media (prefers-reduced-transparency: reduce) {
+  html.liquid { --lg-fill: rgba(var(--bg-rgb), .92); --lg-panel: var(--bg); }
+}
+html.liquid .side-art.icon { background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)); box-shadow: var(--lg-edge-soft); border-radius: 12px; }
+html.liquid[data-theme="light"] .side-art.icon { background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .5)); }
+/* small text on floating glass can land over a bright cover: lift it to the secondary text role and give it a faint halo */
+html.liquid .player :is(.time, .mini-sub, .quality, .icon-btn) { color: var(--sub); text-shadow: 0 0 8px rgba(var(--bg-rgb), .6); }
+html.liquid .player .icon-btn.on, html.liquid .player .icon-btn.liked { color: var(--accent); }
+html.liquid .player .slider-track { background: rgba(var(--fg-rgb), .22); }
