@@ -24,7 +24,16 @@ export default function NowPlaying() {
     const id = setTimeout(() => document.body.classList.add('np-full'), 360);
     return () => clearTimeout(id);
   }, [open]);
-  useEffect(() => { if (open && t && S.prefs.npLyrics) ensureLyrics(t); }, [open, t?.id, S.prefs.npLyrics]);
+  // Lyrics are fetched and built in the background once Now Playing has settled, and stay built, so
+  // switching between the cover and the lyrics is only a crossfade (no fetch or mount mid-transition).
+  const [lyrWarm, setLyrWarm] = useState(false);
+  useEffect(() => {
+    if (!open || !t) return;
+    if (S.prefs.npLyrics) { ensureLyrics(t); return; }
+    let idle = 0;
+    const timer = setTimeout(() => { idle = requestIdleCallback(() => { ensureLyrics(t); setLyrWarm(true); }, { timeout: 2000 }); }, 700);
+    return () => { clearTimeout(timer); if (idle) cancelIdleCallback(idle); };
+  }, [open, t?.id, S.prefs.npLyrics]);
   // Draw it once, invisibly, while the app is idle, so the first open doesn't pay for building its layers.
   const ref = useRef(null);
   const warmed = useRef(false);
@@ -61,7 +70,7 @@ export default function NowPlaying() {
         <div className="np-stage" onClick={(e) => { if (!lyricsOn && e.target.classList.contains('np-art')) setLyricsMode(true); }}>
           <Deck cover={t.cover} albumPath={t.albumPath} />
           <SleeveArt cover={t.cover} />
-          <div className="np-lyrics">{open && lyricsOn && <Lyrics t={t} />}</div>
+          <div className="np-lyrics" aria-hidden={!lyricsOn}>{open && (lyricsOn || lyrWarm) && <Lyrics t={t} active={lyricsOn} />}</div>
         </div>
         <div className="np-side">
           <div className="np-meta">
@@ -144,7 +153,7 @@ function NPQueue() {
 }
 
 // ------------------------------------------------------------------ lyrics
-function Lyrics({ t }) {
+function Lyrics({ t, active }) {
   const e = LYR.cache.get(t.id) || { status: 'loading' };
   const foot = (extra) => <div className="lyr-foot"><span>Lyrics from LRCLIB</span>{extra}</div>;
   const wrong = <a onClick={() => openLyricsSearch(t)}>Wrong lyrics?</a>;
@@ -161,7 +170,7 @@ function Lyrics({ t }) {
   }
   if (e.status === 'loading') return <div className="lyr-msg"><div className="spinner" /><p>Looking for lyrics</p></div>;
   if (e.status === 'found' && e.result.instrumental) return <div className="lyr-msg"><Icon n="music" size={36} /><h3>Instrumental</h3><p>This track has no lyrics.</p><a className="link-btn" onClick={() => openLyricsSearch(t)}>Wrong? Search lyrics</a></div>;
-  if (e.status === 'found' && e.result.synced) return <><SyncedLyrics lrc={e.result.synced} />{foot(wrong)}</>;
+  if (e.status === 'found' && e.result.synced) return <><SyncedLyrics lrc={e.result.synced} active={active} />{foot(wrong)}</>;
   if (e.status === 'found' && e.result.plain) return <><div className="lyr-scroll lyr-plain">{e.result.plain.split(/\r?\n/).map((l, i) => <p className="lyr-line" key={i}>{l || ' '}</p>)}</div>{foot(wrong)}</>;
   if (e.status === 'error') return <div className="lyr-msg"><Icon n="warning" size={36} /><h3>Couldn't reach the lyrics service</h3><p>{e.error}</p><Btn icon="retry" onClick={() => retryLyrics(t)}>Try again</Btn></div>;
   return (
@@ -194,8 +203,9 @@ function LyrResults({ t, list }) {
     </div>
   );
 }
-function SyncedLyrics({ lrc }) {
-  useChannel('time');
+function SyncedLyrics({ lrc, active }) {
+  // Follows the playback clock only while shown; hidden, it stays built but idle.
+  useChannel(active ? 'time' : 'np');
   const lines = useMemoLines(lrc);
   const ref = useRef(null);
   const ct = playbackTime() + 0.25;
@@ -203,13 +213,14 @@ function SyncedLyrics({ lrc }) {
   for (let k = 0; k < lines.length; k++) { if (lines[k].t <= ct) i = k; else break; }
   const last = useRef(-2);
   useEffect(() => {
+    if (!active) { last.current = -2; return; } // next time it shows, jump straight to the current line
     if (i === last.current) return;
     const first = last.current === -2;
     last.current = i;
     const box = ref.current;
     const el = box?.children[Math.max(0, i)];
     if (box && el) box.scrollTo({ top: el.offsetTop - box.clientHeight / 2 + el.offsetHeight / 2, behavior: first ? 'auto' : 'smooth' });
-  }, [i]);
+  }, [i, active]);
   return (
     <div className="lyr-scroll" ref={ref}>
       {lines.map((l, k) => (

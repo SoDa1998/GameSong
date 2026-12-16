@@ -554,9 +554,9 @@ body.np-full .titlebar, body.np-full .sidebar, body.np-full .main, body.np-full 
 .np-art {
   position: absolute; left: 0; top: calc((var(--np-art) - var(--S)) / 2); z-index: 2; width: var(--S); height: var(--S); object-fit: cover;
   border-radius: clamp(6px, .6vw, 10px); box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 8px 0 24px rgba(0, 0, 0, .35); background: #1d1c1a;
-  transition: opacity .6s var(--ease), transform .6s var(--ease), filter .6s var(--ease);
+  transition: opacity .5s var(--ease), transform .6s var(--ease);
 }
-.np-deck { position: absolute; inset: 0; transition: opacity .6s var(--ease), transform .6s var(--ease), filter .6s var(--ease); }
+.np-deck { position: absolute; inset: 0; transition: opacity .5s var(--ease), transform .6s var(--ease); }
 .vinyl {
   position: absolute; z-index: 1; width: var(--D); height: var(--D); border-radius: 50%;
   left: calc(var(--S) - var(--D) / 2); top: calc((var(--np-art) - var(--D)) / 2);
@@ -587,7 +587,12 @@ body.np-full .titlebar, body.np-full .sidebar, body.np-full .main, body.np-full 
   transition: transform .7s cubic-bezier(.45, 0, .2, 1);
 }
 .np.is-playing .tonearm { transform: rotate(20deg); transition-delay: .12s; }
-.np.lyrics-on .np-deck, .np.lyrics-on .np-art { opacity: .12; transform: scale(.94); filter: blur(24px) saturate(1.2); }
+/* kept as ready layers so the cover/lyrics switch never has to build them mid-animation */
+.np.open :is(.np-deck, .np-art) { will-change: opacity, transform; }
+.np.open .np-lyrics { will-change: opacity, transform; }
+/* Lyrics: the record player fades back into the blurred cover behind it. Opacity and scale only: animating a
+   blur stalls the first time the GPU meets it. */
+.np.lyrics-on .np-deck, .np.lyrics-on .np-art { opacity: 0; transform: scale(.94); }
 .np:not(.lyrics-on) .np-art { cursor: pointer; }
 .np-lyrics { position: absolute; inset: 0; opacity: 0; pointer-events: none; transform: scale(.98); transition: opacity .6s var(--ease), transform .6s var(--ease); display: flex; flex-direction: column; z-index: 4; }
 .np.lyrics-on .np-lyrics { opacity: 1; pointer-events: auto; transform: none; }
