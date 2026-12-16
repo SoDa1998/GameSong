@@ -766,3 +766,21 @@ html.liquid[data-theme="light"] .side-art.icon { background: linear-gradient(180
 html.liquid .player :is(.time, .mini-sub, .quality, .icon-btn) { color: var(--sub); text-shadow: 0 0 8px rgba(var(--bg-rgb), .6); }
 html.liquid .player .icon-btn.on, html.liquid .player .icon-btn.liked { color: var(--accent); }
 html.liquid .player .slider-track { background: rgba(var(--fg-rgb), .22); }
+
+/* ------------------------------------------------------------------ readability over frosted glass
+   Whatever the wallpaper behind the window, text and icons keep their shape: a soft halo in the
+   background colour under all text, icons drawn in the full text colour with the same halo, and with
+   liquid glass the panels darken (or, in light mode, brighten) what shows through them. */
+html.glass .app { text-shadow: 0 0 6px rgba(var(--bg-rgb), .7), 0 0 2px rgba(var(--bg-rgb), .5); }
+html.glass .np { text-shadow: none; }
+html.glass .app :is(button, a, .nav-item, .side-art, .search-box) > svg { filter: drop-shadow(0 0 2px rgba(var(--bg-rgb), .8)); }
+html.glass .np :is(button, a) > svg { filter: none; }
+html.glass .win-controls button, html.glass .titlebar .icon-btn { color: var(--text); }
+html.glass .np .win-controls button { color: #cfcac2; }
+html.liquid.glass { --lg-bright: .7; --lg-fill: rgba(var(--bg-rgb), .56); --lg-panel: rgba(var(--bg-rgb), .72); }
+html.liquid.glass[data-theme="light"] { --lg-bright: 1.12; --lg-fill: rgba(var(--bg-rgb), .62); --lg-panel: rgba(var(--bg-rgb), .72); }
+html.glass .win-controls svg { stroke-width: 1.4; }
+/* Liquid glass drops the window tint so the panels float; with frosted glass that left the top strip
+   (logo, arrows, window buttons) on bare desktop. A light tint, scaled with the transparency, keeps
+   it readable on any wallpaper. */
+html.liquid.glass .app { background: rgba(var(--bg-rgb), calc(var(--glass-a) * .5 + .2)); }

@@ -19,22 +19,29 @@ export const ACCENTS = ['#e0a347', '#d4744a', '#c9b458', '#7ba883', '#5f95c4', '
 export const THEME_COLORS = ['#17202b', '#1f1a26', '#18211c', '#261a1b', '#24201a', '#ece6db', '#e1e7ec', '#e9e3ea'];
 export const THEME_NAMES = { dark: 'Dark', light: 'Light', system: 'System', custom: 'Custom' };
 
-// Smallest step from the background toward the ink colour that reaches `ratio` against `against`.
+// Smallest step from the background toward the ink colour that reaches `ratio` against `against`, on the
+// ink's side of it (light text must stay lighter than what is behind it, dark text darker).
 function readable(b, ink, from, ratio, against) {
-  for (let t = from; t < 1; t += 0.02) { const c = mix(b, ink, t); if (contrast(c, against) >= ratio) return rgbHex(c); }
+  const up = luminance(ink) > luminance(against);
+  for (let t = from; t < 1; t += 0.02) {
+    const c = mix(b, ink, t);
+    if (luminance(c) > luminance(against) === up && contrast(c, against) >= ratio) return rgbHex(c);
+  }
   return rgbHex(ink);
 }
 
 // glassA: 1 = opaque; lower = more of the (blurred) desktop shows through. Text contrast is then checked
-// against the worst case: the base pulled toward the opposite of the ink colour.
+// against the worst case: the base pulled toward the opposite of the ink colour, as far as a bright (or,
+// in light mode, dark) wallpaper really pulls it. When even full ink can't reach the target there, the
+// secondary roles go to (near) full ink and a halo under the text (styles.css) does the rest.
 export function paletteFrom(base, { glassA = 1 } = {}) {
   const b = hexRgb(base);
   const dark = luminance(b) < 0.4;
   const ink = dark ? [246, 243, 237] : [20, 19, 17];
-  const anti = dark ? [150, 150, 150] : [0, 0, 0];
+  const anti = dark ? [170, 170, 170] : [0, 0, 0];
   const m = (t) => rgbHex(mix(b, ink, t));
   const glass = glassA < 1;
-  const behind = glass ? mix(b, anti, (1 - glassA) * 0.45) : b;
+  const behind = glass ? mix(b, anti, Math.min(0.85, 1 - glassA)) : b;
   return {
     dark,
     bg: base,
@@ -46,7 +53,8 @@ export function paletteFrom(base, { glassA = 1 } = {}) {
     'line-strong': m(dark ? 0.16 : 0.2),
     text: glass ? rgbHex(dark ? [255, 253, 249] : [10, 10, 9]) : rgbHex(ink),
     sub: readable(b, ink, dark ? 0.55 : 0.58, glass ? 6 : 4.6, behind),
-    muted: readable(b, ink, dark ? 0.36 : 0.4, glass ? 4.8 : 3.4, behind),
+    // keep a step between secondary and muted text even when both had to go to full ink
+    muted: (glass ? (c) => (c === rgbHex(ink) ? m(0.86) : c) : (c) => c)(readable(b, ink, dark ? 0.36 : 0.4, glass ? 5 : 3.4, behind)),
     'menu-bg': m(dark ? 0.06 : 0.0),
     'toast-bg': dark ? '#efece6' : '#1b1a18', 'toast-fg': dark ? '#151412' : '#f5f2ec',
     danger: dark ? '#ec7a6f' : '#b8382c',
