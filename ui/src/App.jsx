@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TitleBar, Sidebar, PlayerBar, QueuePanel, MenuLayer, Toasts, Lightbox, toggleSidebar, searchInputRef } from './components/Shell.jsx';
-import NowPlaying from './components/NowPlaying.jsx';
+import NowPlaying, { toggleNPControls } from './components/NowPlaying.jsx';
 import LiquidDefs from './components/LiquidDefs.jsx';
 import Home from './views/Home.jsx';
 import Search from './views/Search.jsx';
@@ -104,6 +104,7 @@ function onKey(e) {
   else if (mod && e.key === 'ArrowUp') { e.preventDefault(); setVolume(currentVolume() + 0.1); }
   else if (mod && e.key === 'ArrowDown') { e.preventDefault(); setVolume(currentVolume() - 0.1); }
   else if (!mod && !e.altKey && k === 'n') { S.npOpen ? closeNP() : openNP(); }
+  else if (!mod && !e.altKey && k === 'h' && S.npOpen) toggleNPControls();
   else if (!mod && !e.altKey && k === 'l') { if (S.npOpen) setLyricsMode(!S.prefs.npLyrics); else openNP({ lyrics: true }); }
 }
 export { applyTheme };

@@ -65,6 +65,7 @@ Neither file is code-signed, so Windows SmartScreen may warn you the first time.
   - Playback controls centered under the seek bar, with the lyrics button in the like / download row.
   - A scrollable **Playing Queue** with the whole queue: played tracks above, the current one highlighted, upcoming below. Click any row to play it.
   - Full-screen mode (the button, or `F11`). Text and controls scale with the screen.
+  - **Hide the controls** with the button at the top right (or `H`) to leave only the cover and record player, centred. After a stretch with no mouse or keyboard activity (10 seconds by default; Settings → Hide Now Playing controls when idle: never, 5 s, 10 s, 30 s or 1 min) the controls, top bar and pointer fade out on their own; any movement brings them back.
 - **Settings autosave**: on by default, so every change is saved as you make it and a "Saved" note confirms it. Turn **Autosave** off to try changes first. They apply right away, and a bar lets you **Save changes** or **Discard** them. Unsaved changes are dropped when you quit.
 - **Appearance** (Settings → Appearance, or the Options menu):
   - **Display mode**: Dark, Light, System (follows Windows' light or dark mode, live), or Custom, which builds the whole theme from one colour you pick. Dark colours give a dark theme, light colours a light one.
@@ -119,6 +120,7 @@ The WASAPI device code is adapted from the SoDaPlayer project.
 | Ctrl + B | Collapse or expand the sidebar |
 | N | Open or close Now Playing |
 | L | Show or hide lyrics |
+| H | Hide or show the Now Playing controls |
 | F11 | Full screen |
 | Esc | Leave full screen, then close Now Playing |
 | Alt + ← / → | Back / forward |

@@ -597,6 +597,17 @@ body.np-full .titlebar, body.np-full .sidebar, body.np-full .main, body.np-full 
 .np-lyrics { position: absolute; inset: 0; opacity: 0; pointer-events: none; transform: scale(.98); transition: opacity .6s var(--ease), transform .6s var(--ease); display: flex; flex-direction: column; z-index: 4; }
 .np.lyrics-on .np-lyrics { opacity: 1; pointer-events: auto; transform: none; }
 .np-side { min-width: 0; display: flex; flex-direction: column; gap: clamp(16px, 2.4vh, 28px); }
+/* Hidden controls: the panel fades and slides out, and the record player glides to the middle of the
+   screen (by half the panel's column plus the gap). Idle also fades the top bar and the pointer. */
+.np-side { transition: opacity .45s var(--ease), transform .55s var(--ease); }
+.np-stage { transition: transform .7s var(--ease); }
+.np-top { transition: opacity .45s var(--ease); }
+.np.open :is(.np-side, .np-stage, .np-top) { will-change: opacity, transform; }
+.np.controls-hidden .np-side { opacity: 0; transform: translateX(40px); pointer-events: none; }
+/* + 5.2% of the art size: the sleeve and the half-out record sit slightly left inside the stage box */
+.np.controls-hidden .np-stage { transform: translateX(calc((clamp(440px, 30vw, 760px) + clamp(32px, 6vw, 112px)) / 2 + var(--np-art) * .052)); }
+.np.idle .np-top { opacity: 0; pointer-events: none; }
+.np.idle, .np.idle * { cursor: none !important; }
 .np-title { font-size: clamp(32px, 3.2vw, 64px); line-height: 1.05; margin-bottom: 8px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .np-album { font-size: clamp(14px, 1.05vw, 18px); color: var(--sub); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .np-album:hover { color: var(--text); text-decoration: underline; }
@@ -659,6 +670,7 @@ body.fs .np-top-right { padding-right: 20px; }
   .np-body { grid-template-columns: 1fr; grid-template-rows: auto auto; justify-items: center; row-gap: 24px; overflow-y: auto; padding-top: 16px; }
   .np-side { width: min(560px, 100%); }
   .np-queue-wrap { display: none; }
+  .np.controls-hidden .np-stage { transform: translateY(18vh); }
 }
 
 /* ------------------------------------------------------------------ liquid glass theme

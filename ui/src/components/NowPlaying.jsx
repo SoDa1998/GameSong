@@ -4,7 +4,7 @@ import { Art, IconBtn, Btn } from './common.jsx';
 import { trackMenu } from './common.jsx';
 import { SeekBar, Transport, QualityBadge, VolumeControl, QueueItem, WindowControls } from './Shell.jsx';
 import { appWindow } from '../lib/api.js';
-import { S, go, useChannel, isLiked, toggleLike } from '../lib/store.js';
+import { S, go, useChannel, isLiked, toggleLike, savePrefs } from '../lib/store.js';
 import { P, audio, closeNP, setLyricsMode, isPlaying, playbackTime } from '../lib/player.js';
 import { trackDownloadMenu } from '../lib/downloads.js';
 import { LYR, ensureLyrics, parseLrc, openLyricsSearch, cancelLyricsSearch, retryLyrics, runLyricsSearch, pickLyrics } from '../lib/lyrics.js';
@@ -48,12 +48,17 @@ export default function NowPlaying() {
     }, { timeout: 3000 });
     return () => cancelIdleCallback(id);
   }, [t?.id]);
+  // Controls: hidden by hand (button or H) and/or after a stretch with no mouse or keyboard activity.
+  // Idle also fades the top bar and the pointer, leaving only the record player; any movement brings
+  // everything back.
+  const idle = useIdle(open, ref);
   if (!t) return null;
+  const hidden = !!S.prefs.npControlsHidden || idle;
   const playing = isPlaying();
   const lyricsOn = !!S.prefs.npLyrics;
   const liked = isLiked(t.id);
   return (
-    <section ref={ref} className={'np' + (open ? ' open' : '') + (playing ? ' is-playing' : '') + (lyricsOn ? ' lyrics-on' : '')} aria-label="Now playing" aria-hidden={!open} inert={open ? undefined : ''}>
+    <section ref={ref} className={'np' + (open ? ' open' : '') + (playing ? ' is-playing' : '') + (lyricsOn ? ' lyrics-on' : '') + (hidden ? ' controls-hidden' : '') + (idle ? ' idle' : '')} aria-label="Now playing" aria-hidden={!open} inert={open ? undefined : ''}>
       <div className="np-bg"><Art src={t.cover} px={256} /></div>
       <header className="np-top" data-tauri-drag-region>
         <IconBtn icon="chevronDown" title="Close (Esc)" size={22} onClick={closeNP} />
@@ -62,6 +67,7 @@ export default function NowPlaying() {
           <a className="np-ctx-title" onClick={() => go({ name: 'album', path: t.albumPath })}>{t.albumTitle}</a>
         </div>
         <div className="np-top-right">
+          <IconBtn icon={S.prefs.npControlsHidden ? 'panelShow' : 'panelHide'} title={S.prefs.npControlsHidden ? 'Show controls (H)' : 'Hide controls (H)'} onClick={toggleNPControls} />
           <IconBtn icon={S.fullscreen ? 'minimize' : 'maximize'} title={S.fullscreen ? 'Exit full screen' : 'Full screen (F11)'} onClick={() => appWindow.setFullscreen(!S.fullscreen)} />
           <WindowControls />
         </div>
@@ -93,6 +99,41 @@ export default function NowPlaying() {
       </div>
     </section>
   );
+}
+
+export function toggleNPControls() { S.prefs.npControlsHidden = !S.prefs.npControlsHidden; savePrefs(); }
+
+/** True after `npIdle` seconds without pointer or keyboard activity while Now Playing is open. Not while the
+ *  pointer rests on the controls, a menu is open, or you're typing (the lyrics search). */
+function useIdle(open, ref) {
+  const [idle, setIdle] = useState(false);
+  const secs = +S.prefs.npIdle || 0;
+  useEffect(() => {
+    setIdle(false);
+    if (!open || !secs) return;
+    let timer = 0;
+    let overControls = false;
+    const busy = () => overControls || !!S.menu || /INPUT|TEXTAREA/.test(document.activeElement?.tagName);
+    const arm = () => { clearTimeout(timer); timer = setTimeout(() => (busy() ? arm() : setIdle(true)), secs * 1000); };
+    const wake = () => { setIdle(false); arm(); };
+    const over = (e) => { overControls = !!e.target.closest?.('.np-side, .np-top'); };
+    const el = ref.current;
+    el?.addEventListener('pointermove', wake);
+    el?.addEventListener('pointerdown', wake);
+    el?.addEventListener('wheel', wake, { passive: true });
+    el?.addEventListener('pointerover', over);
+    window.addEventListener('keydown', wake);
+    arm();
+    return () => {
+      clearTimeout(timer);
+      el?.removeEventListener('pointermove', wake);
+      el?.removeEventListener('pointerdown', wake);
+      el?.removeEventListener('wheel', wake);
+      el?.removeEventListener('pointerover', over);
+      window.removeEventListener('keydown', wake);
+    };
+  }, [open, secs]);
+  return idle;
 }
 
 function Deck({ cover }) {

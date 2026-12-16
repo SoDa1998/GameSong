@@ -90,6 +90,9 @@ export default function Settings() {
           <Seg value={p.exclusive ? '1' : '0'} options={[['0', 'Off'], ['1', 'On']]} onChange={(v) => setExclusive(v === '1')} />
         </Row>
       )}
+      <Row title="Hide Now Playing controls when idle" desc="After this long without moving the mouse or pressing a key, Now Playing fades out its controls and the pointer, leaving the record player. Any movement brings them back. You can also hide them yourself with the button at the top right, or H.">
+        <Seg value={String(p.npIdle ?? 10)} options={[['0', 'Never'], ['5', '5 s'], ['10', '10 s'], ['30', '30 s'], ['60', '1 min']]} onChange={(v) => { S.prefs.npIdle = +v; savePrefs(); }} />
+      </Row>
       <Row title="Download location" desc={<span className="mono break">{s.downloadDir}</span>}>
         <Btn icon="folder" onClick={() => api.reveal()}>Open</Btn>
         <Btn kind="primary" onClick={async () => { const d = await api.chooseDir(s.downloadDir); if (d) setMainSetting({ downloadDir: d }); }}>Change</Btn>
@@ -110,7 +113,7 @@ export default function Settings() {
         <Btn icon="external" onClick={() => api.openExternal(SITE + '/')}>KHInsider</Btn>
       </Row>
       <div className="shortcuts">
-        {[['Space', 'Play or pause'], ['Ctrl ←  →', 'Previous, next'], ['Ctrl ↑  ↓', 'Volume'], ['Ctrl K', 'Search'], ['Ctrl B', 'Sidebar'], ['N', 'Now playing'], ['L', 'Lyrics'], ['F11', 'Full screen'], ['Alt ←', 'Back']].map(([k, l]) => (
+        {[['Space', 'Play or pause'], ['Ctrl ←  →', 'Previous, next'], ['Ctrl ↑  ↓', 'Volume'], ['Ctrl K', 'Search'], ['Ctrl B', 'Sidebar'], ['N', 'Now playing'], ['L', 'Lyrics'], ['H', 'Now playing controls'], ['F11', 'Full screen'], ['Alt ←', 'Back']].map(([k, l]) => (
           <div key={k} className="shortcut"><kbd className="keycap mono">{k}</kbd><span>{l}</span></div>
         ))}
       </div>
