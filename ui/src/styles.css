@@ -49,7 +49,8 @@ h1, h2, h3, p { margin: 0; }
 
 /* ------------------------------------------------------------------ shell layout */
 .app {
-  height: 100%; display: grid; background: var(--bg);
+  /* One colour for all the chrome (title bar, sidebar, queue, player); the content panel is the only other surface. */
+  height: 100%; display: grid; background: var(--side);
   grid-template-columns: var(--side-w) minmax(0, 1fr) auto;
   grid-template-rows: var(--top-h) minmax(0, 1fr) var(--player-h);
   grid-template-areas: "top top top" "side main queue" "player player player";
@@ -84,7 +85,7 @@ html.glass .app { background: rgba(var(--bg-rgb), var(--glass-a)); }
 .win-controls button.close:hover { background: #c42b1c; color: #fff; }
 
 /* ------------------------------------------------------------------ sidebar */
-.sidebar { grid-area: side; display: flex; flex-direction: column; min-height: 0; padding: 8px 12px 12px; background: var(--side); }
+.sidebar { grid-area: side; display: flex; flex-direction: column; min-height: 0; padding: 8px 12px 12px; }
 .nav-group { display: flex; flex-direction: column; gap: 2px; }
 .nav-item {
   height: 36px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-radius: var(--r-ctl);
@@ -443,7 +444,7 @@ button.fmt:hover { background: var(--surface-3); color: var(--text); }
 .empty .btn { margin-top: 16px; }
 
 /* ------------------------------------------------------------------ player bar */
-.player { grid-area: player; display: grid; grid-template-columns: minmax(200px, 1fr) minmax(360px, 640px) minmax(200px, 1fr); align-items: center; gap: 24px; padding: 0 16px; background: var(--side); position: relative; z-index: 6; }
+.player { grid-area: player; display: grid; grid-template-columns: minmax(200px, 1fr) minmax(360px, 640px) minmax(200px, 1fr); align-items: center; gap: 24px; padding: 0 16px; position: relative; z-index: 6; }
 .mini { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .mini-art { position: relative; width: 56px; height: 56px; flex: none; border-radius: 6px; overflow: hidden; }
 .mini-art .art { width: 100%; height: 100%; }

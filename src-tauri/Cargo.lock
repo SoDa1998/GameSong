@@ -1203,7 +1203,7 @@ dependencies = [
 
 [[package]]
 name = "gamesong"
-version = "2.0.3"
+version = "2.0.4"
 dependencies = [
  "claxon",
  "image",
