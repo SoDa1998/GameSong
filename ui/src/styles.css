@@ -59,7 +59,8 @@ html.glass .app { background: rgba(var(--bg-rgb), var(--glass-a)); }
 
 .titlebar { grid-area: top; display: flex; align-items: center; gap: 8px; padding-left: 16px; position: relative; z-index: 5; }
 .brand { width: calc(var(--side-w) - 16px); display: flex; align-items: center; gap: 10px; flex: none; overflow: hidden; transition: width var(--t-mid) var(--ease); }
-.brand-name { font: 400 21px/1 var(--serif); white-space: nowrap; }
+/* Line height leaves room for the descender of the "g": .brand hides overflow for the collapse animation. */
+.brand-name { font: 400 21px/1.35 var(--serif); white-space: nowrap; padding-bottom: 2px; }
 .side-collapsed .brand-name { display: none; }
 .logo { color: var(--text); flex: none; }
 .nav-arrows { display: flex; gap: 4px; }
